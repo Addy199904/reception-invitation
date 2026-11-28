@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adarsh &amp; Putul — Wedding Reception Invitation</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #FAF6EE;
+      --paper: #FFFDF8;
+      --gold: #B8934A;
+      --gold-light: #DFC386;
+      --gold-deep: #8C6A2A;
+      --plum: #5E2335;
+      --blush: #D98482;
+      --sage: #5E755B;
+      --ink: #332924;
+      --ink-muted: #66584E;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--ivory);
+      color: var(--ink);
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(217, 132, 130, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(184, 147, 74, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(94, 117, 91, 0.07) 0%, transparent 50%);
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Envelope Overlay Stage */
+    #envelope-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at center, #FDFBF6 0%, #F4ECE0 65%, #EAE0D0 100%);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    }
+
+    #envelope-stage.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-scene {
+      perspective: 1400px;
+      width: min(92vw, 430px);
+      aspect-ratio: 4 / 2.85;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      background: #FAF5EB;
+      box-shadow:
+        0 26px 60px rgba(72, 52, 32, 0.16),
+        0 6px 18px rgba(72, 52, 32, 0.08),
+        inset 0 0 0 1px rgba(184, 147, 74, 0.28);
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-scene:hover .envelope-body {
+      transform: translateY(-4px);
+    }
+
+    /* Watercolor floral liner inside envelope */
+    .envelope-liner {
+      position: absolute;
+      inset: 6px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #FDFBF7;
+      z-index: 1;
+    }
+
+    .envelope-liner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+
+    /* Rising inner invitation card */
+    .envelope-card-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 10%;
+      bottom: 8%;
+      background: #FFFDF9;
+      border: 1px solid rgba(184, 147, 74, 0.45);
+      border-radius: 4px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(60, 42, 24, 0.08);
+      transform: translateY(0);
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, opacity 0.6s ease 0.35s;
+    }
+
+    .envelope-scene.opening .envelope-card-peek {
+      transform: translateY(-46%);
+    }
+
+    /* Front pockets of envelope */
+    .envelope-pocket-left,
+    .envelope-pocket-right,
+    .envelope-pocket-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-pocket-left {
+      background: linear-gradient(135deg, #FBF7EF 0%, #F2E9DA 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      border-radius: 6px;
+    }
+
+    .envelope-pocket-right {
+      background: linear-gradient(225deg, #FBF7EF 0%, #F0E6D5 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      border-radius: 6px;
+    }
+
+    .envelope-pocket-bottom {
+      background: linear-gradient(0deg, #F7EFE2 0%, #FFFDF8 100%);
+      clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+      filter: drop-shadow(0 -2px 5px rgba(90, 68, 42, 0.08));
+      border-radius: 6px;
+    }
+
+    /* Top Flap */
+    .envelope-flap {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.12s;
+    }
+
+    .envelope-flap-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #FFFDF8 0%, #F4ECDF 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      filter: drop-shadow(0 4px 8px rgba(78, 56, 30, 0.12));
+      backface-visibility: hidden;
+    }
+
+    .envelope-flap-back {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      transform: rotateX(180deg);
+      backface-visibility: hidden;
+      overflow: hidden;
+      background: #FDFBF7;
+    }
+
+    .envelope-flap-back img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.9;
+    }
+
+    .envelope-scene.opening .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* 3D Gold Wax Seal */
+    .wax-seal-btn {
+      position: absolute;
+      left: 50%;
+      top: 53%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 28%, #F2D89B 0%, #D1A956 38%, #AA8032 76%, #815D1F 100%);
+      box-shadow:
+        0 8px 20px rgba(75, 50, 15, 0.35),
+        0 2px 4px rgba(75, 50, 15, 0.25),
+        inset 0 2px 5px rgba(255, 245, 214, 0.7),
+        inset 0 -4px 8px rgba(84, 56, 12, 0.55);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .wax-seal-btn::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 242, 206, 0.55);
+      box-shadow: inset 0 2px 5px rgba(82, 54, 14, 0.45);
+    }
+
+    .wax-seal-btn::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(184, 147, 74, 0.45);
+      animation: sealPulse 2.4s ease-out infinite;
+    }
+
+    @keyframes sealPulse {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .wax-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .envelope-scene.opening .wax-seal-btn {
+      transform: translate(-50%, -75%) scale(1.15);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Watercolor blend helper */
+    .watercolor-blend {
+      mix-blend-mode: multiply;
+    }
+
+    /* Venue feathered edge */
+    .venue-watercolor-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    .venue-watercolor-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 26px 14px #FFFDF8;
+      pointer-events: none;
+      border-radius: 16px;
+    }
+
+    /* Scalloped Card Frame */
+    .scalloped-card {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid rgba(184, 147, 74, 0.35);
+      box-shadow:
+        0 18px 45px rgba(88, 66, 38, 0.07),
+        0 2px 10px rgba(88, 66, 38, 0.04);
+    }
+
+    .scalloped-card::before {
+      content: '';
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(184, 147, 74, 0.28);
+      border-radius: 1.25rem;
+      pointer-events: none;
+    }
+
+    /* Subtle reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Gold shimmer line */
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(184, 147, 74, 0.7) 50%, transparent 100%);
+    }
+
+    /* Floating petal dots */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(8deg); }
+    }
+
+    .petal-float {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    /* Toast */
+    #toast {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#EBD5B3] selection:text-[#332924]">
+
+  <!-- SCREEN 1: INTERACTIVE WAX-SEAL ENVELOPE -->
+  <div id="envelope-stage" role="dialog" aria-modal="true" aria-label="Wedding Reception Envelope">
+    <div class="text-center mb-6 sm:mb-8">
+      <p class="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#8C6A2A] font-medium mb-2">
+        You Are Cordially Invited
+      </p>
+      <h1 class="font-script text-4xl sm:text-5xl text-[#5E2335] leading-tight">
+        Adarsh &amp; Putul
+      </h1>
+    </div>
+
+    <div id="envelope-scene" class="envelope-scene" tabindex="0" role="button" aria-label="Open wedding invitation envelope">
+      <div class="envelope-body">
+        <!-- Floral Liner -->
+        <div class="envelope-liner">
+          <img src="assets/envelope-liner.jpg" alt="Watercolor floral envelope liner" />
+        </div>
+
+        <!-- Rising Inner Card Preview -->
+        <div class="envelope-card-peek">
+          <p class="text-[10px] uppercase tracking-[0.25em] text-[#8C6A2A] mb-1">Wedding Reception</p>
+          <p class="font-script text-2xl sm:text-3xl text-[#5E2335]">Adarsh &amp; Putul</p>
+          <p class="font-serif-editorial text-xs sm:text-sm text-[#66584E] mt-1">Sunday, 13th December 2026</p>
+        </div>
+
+        <!-- Envelope Front Folds -->
+        <div class="envelope-pocket-left"></div>
+        <div class="envelope-pocket-right"></div>
+        <div class="envelope-pocket-bottom"></div>
+
+        <!-- Top Flap -->
+        <div class="envelope-flap">
+          <div class="envelope-flap-front"></div>
+          <div class="envelope-flap-back">
+            <img src="assets/envelope-liner.jpg" alt="" />
+          </div>
+        </div>
+
+        <!-- 3D Gold Wax Seal -->
+        <button id="wax-seal-btn" type="button" class="wax-seal-btn" aria-label="Break wax seal to open invitation">
+          <span class="font-serif-editorial text-[#FFF8E7] text-lg font-semibold tracking-wider drop-shadow-sm select-none">
+            A&amp;P
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-8 text-center flex flex-col items-center gap-3">
+      <p class="font-serif-editorial italic text-base sm:text-lg text-[#66584E]">
+        Tap the wax seal to open your invitation
+      </p>
+      <button id="open-invite-btn" type="button"
+        class="px-6 py-2.5 rounded-full bg-[#5E2335] text-[#FFFDF8] text-xs uppercase tracking-[0.2em] font-medium shadow-md hover:bg-[#4B1B2A] active:scale-[0.98] transition">
+        Open Invitation
+      </button>
+    </div>
+  </div>
+
+  <!-- FLOATING NAVIGATION & AUDIO CONTROLS -->
+  <header id="top-nav" class="fixed top-3 left-1/2 -translate-x-1/2 z-40 w-[min(94vw,680px)] transition-all duration-500 opacity-0 pointer-events-none">
+    <nav class="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-2 rounded-full bg-[#FFFDF8]/90 backdrop-blur-md border border-[#B8934A]/30 shadow-sm">
+      <a href="#hero" class="font-serif-editorial font-semibold text-base text-[#5E2335] tracking-wide whitespace-nowrap">
+        A &amp; P
+      </a>
+      <div class="hidden sm:flex items-center gap-5 text-xs uppercase tracking-[0.16em] text-[#66584E] font-medium">
+        <a href="#details" class="hover:text-[#5E2335] transition">Details</a>
+        <a href="#venue" class="hover:text-[#5E2335] transition">Venue</a>
+        <a href="#rsvp" class="hover:text-[#5E2335] transition">RSVP &amp; Wishes</a>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="music-toggle-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium border border-[#B8934A]/35 text-[#5C4F46] hover:bg-[#F5ECE0] transition whitespace-nowrap"
+          aria-pressed="false" title="Toggle soft ambient melody">
+          <svg id="music-icon-off" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span id="music-label">Music Off</span>
+        </button>
+        <button id="replay-envelope-btn" type="button"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-medium bg-[#FAF3E6] border border-[#B8934A]/35 text-[#8C6A2A] hover:bg-[#F2E5CF] transition whitespace-nowrap"
+          title="Replay envelope opening">
+          <span>Envelope</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN INVITATION CONTENT -->
+  <main id="invitation-main" class="max-w-2xl mx-auto px-4 sm:px-6 pt-20 pb-20 space-y-12 sm:space-y-16">
+
+    <!-- HERO SECTION: WATERCOLOR FLORAL OVAL WREATH -->
+    <section id="hero" class="text-center pt-2 sm:pt-4 reveal is-visible">
+      <div class="relative max-w-[460px] mx-auto">
+        <img
+          src="assets/floral-wreath.jpg"
+          alt="Watercolor floral wreath"
+          class="w-full h-auto watercolor-blend select-none pointer-events-none"
+        />
+        <!-- Centered Typography Inside Open Oval -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center px-14 sm:px-20 pt-2">
+          <p class="text-[9px] sm:text-[11px] uppercase tracking-[0.26em] text-[#8C6A2A] font-medium mb-1.5 sm:mb-2">
+            Wedding Reception
+          </p>
+          <h2 class="font-script text-[2rem] sm:text-[2.75rem] leading-[1.08] text-[#5E2335]">
+            Adarsh
+          </h2>
+          <p class="font-serif-editorial text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#66584E] -mt-0.5 mb-1">
+            T Swathiraj
+          </p>
+          <span class="font-serif-editorial italic text-lg sm:text-2xl text-[#B8934A] leading-none my-0.5">&amp;</span>
+          <h2 class="font-script text-[2rem] sm:text-[2.75rem] leading-[1.08] text-[#5E2335]">
+            Putul
+          </h2>
+          <p class="font-serif-editorial text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#66584E] -mt-0.5 mb-2.5 sm:mb-3">
+            Mondal
+          </p>
+          <div class="w-16 gold-divider mb-2"></div>
+          <p class="font-serif-editorial font-semibold text-xs sm:text-sm tracking-[0.2em] uppercase text-[#5E2335]">
+            13 · Dec · 2026
+          </p>
+          <p class="text-[10px] sm:text-xs text-[#66584E] mt-0.5">
+            Parassinikadavu, Kerala
+          </p>
+        </div>
+      </div>
+
+      <!-- Cordial Invitation Message -->
+      <div class="max-w-lg mx-auto -mt-2 sm:mt-0 px-2">
+        <p class="font-serif-editorial italic text-lg sm:text-xl text-[#4A3D35] leading-relaxed">
+          With great joy and happiness, we cordially invite you and your family to the Wedding Reception of
+          <span class="not-italic font-semibold text-[#5E2335]">Adarsh T Swathiraj</span> &amp;
+          <span class="not-italic font-semibold text-[#5E2335]">Putul Mondal</span>.
+        </p>
+
+        <!-- Interlocking Hearts Flourish (echoing user's card) -->
+        <div class="flex items-center justify-center gap-3 my-5">
+          <div class="w-16 gold-divider"></div>
+          <svg class="w-9 h-7 text-[#B8934A]" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18.5 26C18.5 26 7 18.8 7 11.8C7 8.4 9.6 6 12.7 6C15.1 6 17.2 7.4 18.5 9.5C19.8 7.4 21.9 6 24.3 6C27.4 6 30 8.4 30 11.8C30 18.8 18.5 26 18.5 26Z"/>
+            <path d="M29.5 26C29.5 26 18 18.8 18 11.8C18 8.4 20.6 6 23.7 6C26.1 6 28.2 7.4 29.5 9.5C30.8 7.4 32.9 6 35.3 6C38.4 6 41 8.4 41 11.8C41 18.8 29.5 26 29.5 26Z" opacity="0.72"/>
+          </svg>
+          <div class="w-16 gold-divider"></div>
+        </div>
+
+        <p class="font-serif-editorial italic text-base sm:text-lg text-[#66584E] leading-relaxed">
+          We look forward to your gracious presence to bless and celebrate this special occasion with us.
+        </p>
+      </div>
+
+      <!-- LIVE COUNTDOWN TIMER -->
+      <div class="mt-8">
+        <p id="countdown-heading" class="text-[11px] uppercase tracking-[0.26em] text-[#8C6A2A] font-medium mb-3.5">
+          Counting Down to the Celebration
+        </p>
+        <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
+          <div class="bg-[#FFFDF8] border border-[#B8934A]/30 rounded-2xl py-3 sm:py-4 shadow-sm">
+            <div id="cd-days" class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#5E2335]">00</div>
+            <div class="text-[10px] uppercase tracking-[0.18em] text-[#8C6A2A] mt-0.5">Days</div>
+          </div>
+          <div class="bg-[#FFFDF8] border border-[#B8934A]/30 rounded-2xl py-3 sm:py-4 shadow-sm">
+            <div id="cd-hours" class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#5E2335]">00</div>
+            <div class="text-[10px] uppercase tracking-[0.18em] text-[#8C6A2A] mt-0.5">Hours</div>
+          </div>
+          <div class="bg-[#FFFDF8] border border-[#B8934A]/30 rounded-2xl py-3 sm:py-4 shadow-sm">
+            <div id="cd-mins" class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#5E2335]">00</div>
+            <div class="text-[10px] uppercase tracking-[0.18em] text-[#8C6A2A] mt-0.5">Mins</div>
+          </div>
+          <div class="bg-[#FFFDF8] border border-[#B8934A]/30 rounded-2xl py-3 sm:py-4 shadow-sm">
+            <div id="cd-secs" class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#5E2335]">00</div>
+            <div class="text-[10px] uppercase tracking-[0.18em] text-[#8C6A2A] mt-0.5">Secs</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: RECEPTION DETAILS CARD -->
+    <section id="details" class="reveal">
+      <div class="scalloped-card rounded-3xl p-7 sm:p-10 text-center">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#8C6A2A] font-medium mb-1">
+          Save The Date
+        </p>
+        <h3 class="font-script text-4xl sm:text-5xl text-[#5E2335] mb-6">
+          Reception Details
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 text-center">
+          <!-- Date -->
+          <div class="rounded-2xl bg-[#FAF6EE]/75 border border-[#B8934A]/20 p-5 flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full bg-[#FFFDF8] border border-[#B8934A]/35 flex items-center justify-center text-[#8C6A2A] mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <span class="text-[10px] uppercase tracking-[0.2em] text-[#8C6A2A] font-medium">Date</span>
+            <p class="font-serif-editorial text-lg font-semibold text-[#332924] mt-1">
+              Sunday, 13th December 2026
+            </p>
+          </div>
+
+          <!-- Time -->
+          <div class="rounded-2xl bg-[#FAF6EE]/75 border border-[#B8934A]/20 p-5 flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full bg-[#FFFDF8] border border-[#B8934A]/35 flex items-center justify-center text-[#8C6A2A] mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <span class="text-[10px] uppercase tracking-[0.2em] text-[#8C6A2A] font-medium">Time</span>
+            <p class="font-serif-editorial text-lg font-semibold text-[#332924] mt-1">
+              From 3:00 PM onwards
+            </p>
+          </div>
+
+          <!-- Venue -->
+          <div class="rounded-2xl bg-[#FAF6EE]/75 border border-[#B8934A]/20 p-5 flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full bg-[#FFFDF8] border border-[#B8934A]/35 flex items-center justify-center text-[#8C6A2A] mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <span class="text-[10px] uppercase tracking-[0.2em] text-[#8C6A2A] font-medium">Venue</span>
+            <p class="font-serif-editorial text-lg font-semibold text-[#332924] mt-1 leading-snug">
+              Vismaya Amusement Park Auditorium
+            </p>
+            <p class="text-xs text-[#66584E] mt-0.5">Parassinikadavu</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: VENUE WATERCOLOR ILLUSTRATION & TRAVEL (LOVITERA STYLE) -->
+    <section id="venue" class="reveal">
+      <div class="scalloped-card rounded-3xl p-7 sm:p-10 text-center">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#8C6A2A] font-medium mb-1">
+          The Venue
+        </p>
+        <h3 class="font-script text-4xl sm:text-5xl text-[#5E2335] mb-2">
+          Vismaya Auditorium
+        </h3>
+        <p class="font-serif-editorial italic text-base sm:text-lg text-[#66584E] mb-6">
+          Parassinikadavu P.O., Kannur – 670563, Kerala
+        </p>
+
+        <!-- Bespoke Watercolor Venue Illustration -->
+        <div class="venue-watercolor-wrap max-w-lg mx-auto mb-6">
+          <img
+            src="assets/venue-watercolor.jpg"
+            alt="Watercolor illustration of Vismaya Amusement Park Auditorium in Kerala"
+            class="w-full h-auto object-cover"
+          />
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Vismaya+Amusement+Park+Auditorium+Parassinikadavu+Kannur+Kerala"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#5E2335] text-[#FFFDF8] text-xs uppercase tracking-[0.16em] font-medium shadow-sm hover:bg-[#4A1B29] transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>Get Directions</span>
+          </a>
+
+          <button
+            id="add-calendar-btn"
+            type="button"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FAF6EE] border border-[#B8934A]/50 text-[#5E2335] text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#F2E7D3] transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <line x1="12" y1="14" x2="12" y2="18"></line>
+              <line x1="10" y1="16" x2="14" y2="16"></line>
+            </svg>
+            <span>Add to Calendar</span>
+          </button>
+        </div>
+
+        <!-- Interactive Travel Tabs -->
+        <div class="max-w-md mx-auto pt-4 border-t border-[#B8934A]/20">
+          <p class="text-[10px] uppercase tracking-[0.24em] text-[#8C6A2A] font-medium mb-3">
+            Getting There
+          </p>
+          <div class="inline-flex p-1 rounded-full bg-[#FAF6EE] border border-[#B8934A]/25 mb-4" role="tablist" aria-label="Travel options">
+            <button type="button" role="tab" data-travel-tab="road" aria-selected="true"
+              class="travel-tab-btn px-4 py-1.5 rounded-full text-xs font-medium transition bg-[#5E2335] text-[#FFFDF8]">
+              By Road
+            </button>
+            <button type="button" role="tab" data-travel-tab="train" aria-selected="false"
+              class="travel-tab-btn px-4 py-1.5 rounded-full text-xs font-medium transition text-[#66584E] hover:text-[#5E2335]">
+              By Train
+            </button>
+            <button type="button" role="tab" data-travel-tab="air" aria-selected="false"
+              class="travel-tab-btn px-4 py-1.5 rounded-full text-xs font-medium transition text-[#66584E] hover:text-[#5E2335]">
+              By Air
+            </button>
+          </div>
+          <div id="travel-panel" class="rounded-2xl bg-[#FAF6EE]/70 border border-[#B8934A]/20 px-5 py-4 text-sm text-[#4A3D35] leading-relaxed">
+            Easily accessible via <strong class="font-medium text-[#332924]">NH-66</strong> toward Parassinikadavu, Kannur. Regular buses, taxis, and private vehicles connect Kannur city directly to Vismaya Amusement Park Auditorium.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: YOUR PRESENCE IS OUR PRESENT -->
+    <section class="reveal text-center py-4 px-4">
+      <div class="max-w-lg mx-auto">
+        <div class="flex items-center justify-center gap-3 mb-5">
+          <div class="w-20 gold-divider"></div>
+          <svg class="w-6 h-6 text-[#B8934A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M12 3c2 3.5 5 5.5 8 6-3 .5-6 2.5-8 6-2-3.5-5-5.5-8-6 3-.5 6-2.5 8-6z"/>
+          </svg>
+          <div class="w-20 gold-divider"></div>
+        </div>
+
+        <h3 class="font-script text-5xl sm:text-6xl text-[#5E2335] leading-tight">
+          Your Presence<br />is Our Present
+        </h3>
+
+        <!-- Delicate Heart Swash matching the uploaded card -->
+        <svg class="w-56 h-8 mx-auto mt-2 text-[#5E2335]" viewBox="0 0 240 34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 20 C 48 6, 84 12, 106 16" opacity="0.65"/>
+          <path d="M120 26 C 120 26, 111 18, 111 13 C 111 10, 113.5 8, 116 8 C 118 8, 119.3 9.2, 120 11 C 120.7 9.2, 122 8, 124 8 C 126.5 8, 129 10, 129 13 C 129 18, 120 26, 120 26 Z"/>
+          <path d="M134 16 C 156 12, 192 6, 228 20" opacity="0.65"/>
+        </svg>
+
+        <p class="font-serif-editorial italic text-base sm:text-lg text-[#66584E] mt-3">
+          Celebrating together with our loved ones is the greatest gift we could ever ask for.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE RSVP & BLESSINGS WALL -->
+    <section id="rsvp" class="reveal">
+      <div class="scalloped-card rounded-3xl p-7 sm:p-10">
+        <div class="text-center mb-7">
+          <p class="text-[11px] uppercase tracking-[0.26em] text-[#8C6A2A] font-medium mb-1">
+            Kindly Respond
+          </p>
+          <h3 class="font-script text-4xl sm:text-5xl text-[#5E2335]">
+            RSVP &amp; Warm Wishes
+          </h3>
+          <p class="font-serif-editorial italic text-base text-[#66584E] mt-1">
+            Let us know you're coming or leave a blessing for the couple
+          </p>
+        </div>
+
+        <form id="rsvp-form" class="space-y-4 max-w-md mx-auto">
+          <div>
+            <label for="guest-name" class="block text-xs uppercase tracking-[0.16em] text-[#8C6A2A] font-medium mb-1.5">
+              Your Name &amp; Family
+            </label>
+            <input
+              id="guest-name"
+              type="text"
+              required
+              placeholder="e.g., Arjun Nair &amp; Family"
+              class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6EE]/70 border border-[#B8934A]/35 text-sm text-[#332924] placeholder:text-[#9C8D82] focus:outline-none focus:border-[#5E2335] focus:ring-2 focus:ring-[#5E2335]/15 transition"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="attendance-status" class="block text-xs uppercase tracking-[0.16em] text-[#8C6A2A] font-medium mb-1.5">
+                Attendance
+              </label>
+              <select
+                id="attendance-status"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE]/70 border border-[#B8934A]/35 text-sm text-[#332924] focus:outline-none focus:border-[#5E2335] focus:ring-2 focus:ring-[#5E2335]/15 transition"
+              >
+                <option value="attending">Joyfully Attending</option>
+                <option value="wishes">Sending Warm Wishes</option>
+              </select>
+            </div>
+
+            <div id="guest-count-wrap">
+              <label for="guest-count" class="block text-xs uppercase tracking-[0.16em] text-[#8C6A2A] font-medium mb-1.5">
+                Number of Guests
+              </label>
+              <select
+                id="guest-count"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6EE]/70 border border-[#B8934A]/35 text-sm text-[#332924] focus:outline-none focus:border-[#5E2335] focus:ring-2 focus:ring-[#5E2335]/15 transition"
+              >
+                <option value="1">1 Guest</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="5">5 Guests</option>
+                <option value="6">6+ Guests</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="guest-message" class="block text-xs uppercase tracking-[0.16em] text-[#8C6A2A] font-medium mb-1.5">
+              Blessings &amp; Note (Optional)
+            </label>
+            <textarea
+              id="guest-message"
+              rows="3"
+              placeholder="Write a warm wish for Adarsh &amp; Putul..."
+              class="w-full px-4 py-2.5 rounded-xl bg-[#FAF6EE]/70 border border-[#B8934A]/35 text-sm text-[#332924] placeholder:text-[#9C8D82] focus:outline-none focus:border-[#5E2335] focus:ring-2 focus:ring-[#5E2335]/15 transition resize-none"
+            ></textarea>
+          </div>
+
+          <div>
+            <span class="block text-xs uppercase tracking-[0.16em] text-[#8C6A2A] font-medium mb-1.5">
+              Send via WhatsApp To
+            </span>
+            <div class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Select WhatsApp recipient">
+              <button type="button" data-wa-number="919544212289" aria-pressed="true"
+                class="wa-recipient-btn px-3 py-2 rounded-xl border text-xs font-medium transition bg-[#5E2335] text-[#FFFDF8] border-[#5E2335]">
+                +91 95442 12289
+              </button>
+              <button type="button" data-wa-number="919400490289" aria-pressed="false"
+                class="wa-recipient-btn px-3 py-2 rounded-xl border text-xs font-medium transition bg-[#FAF6EE]/70 text-[#4A3D35] border-[#B8934A]/35 hover:border-[#5E2335]">
+                +91 94004 90289
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-full bg-[#256D46] text-[#FFFDF8] text-xs uppercase tracking-[0.18em] font-medium shadow-sm hover:bg-[#1E5939] active:scale-[0.99] transition inline-flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span>Send RSVP via WhatsApp</span>
+          </button>
+
+          <div id="wa-fallback-box" class="hidden rounded-2xl bg-[#EAF3EC] border border-[#256D46]/25 p-4 text-center space-y-2.5">
+            <p class="text-xs text-[#234B34] font-medium">
+              WhatsApp ready! If it didn't open automatically—or to send to both numbers—tap below:
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <a id="wa-link-1" href="https://wa.me/919544212289" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#256D46] text-[#FFFDF8] text-[11px] font-medium hover:bg-[#1E5939] transition">
+                WhatsApp +91 95442 12289
+              </a>
+              <a id="wa-link-2" href="https://wa.me/919400490289" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFDF8] border border-[#256D46]/40 text-[#234B34] text-[11px] font-medium hover:bg-[#DCECE0] transition">
+                WhatsApp +91 94004 90289
+              </a>
+            </div>
+          </div>
+        </form>
+
+        <!-- Blessings Wall -->
+        <div class="mt-8 pt-6 border-t border-[#B8934A]/20">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h4 class="font-serif-editorial text-xl font-semibold text-[#5E2335]">
+              Guest Wishes &amp; Responses
+            </h4>
+            <span id="rsvp-summary-badge" class="text-xs px-3 py-1 rounded-full bg-[#FAF6EE] border border-[#B8934A]/30 text-[#8C6A2A] font-medium">
+              0 Responses
+            </span>
+          </div>
+          <div id="wishes-list" class="space-y-3">
+            <p class="text-center font-serif-editorial italic text-base text-[#7D6E63] py-4">
+              Be the first to share your blessings for Adarsh &amp; Putul.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER SIGN-OFF -->
+    <footer class="text-center pt-4 pb-8 reveal">
+      <div class="w-32 gold-divider mx-auto mb-6"></div>
+      <p class="font-serif-editorial italic text-lg text-[#66584E]">
+        With warm regards,
+      </p>
+      <p class="font-script text-4xl text-[#5E2335] mt-1">
+        Adarsh T Swathiraj &amp; Putul Mondal
+      </p>
+      <p class="text-xs uppercase tracking-[0.22em] text-[#8C6A2A] mt-2">
+        13th December 2026 · Parassinikadavu
+      </p>
+
+      <div class="mt-6 flex justify-center">
+        <button
+          id="copy-invite-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#FFFDF8] border border-[#B8934A]/40 text-xs uppercase tracking-[0.16em] text-[#5C4F46] hover:bg-[#F5ECE0] transition shadow-sm"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy Invitation Text</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-16 opacity-0 pointer-events-none z-50 px-5 py-2.5 rounded-full bg-[#332924] text-[#FFFDF8] text-xs font-medium tracking-wide shadow-lg">
+    Action completed
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'adarsh_putul_rsvp_2026_v1';
+      const EVENT_TARGET_ISO = '2026-12-13T15:00:00+05:30';
+
+      const envelopeStage = document.getElementById('envelope-stage');
+      const envelopeScene = document.getElementById('envelope-scene');
+      const waxSealBtn = document.getElementById('wax-seal-btn');
+      const openInviteBtn = document.getElementById('open-invite-btn');
+      const topNav = document.getElementById('top-nav');
+      const replayEnvelopeBtn = document.getElementById('replay-envelope-btn');
+      const musicToggleBtn = document.getElementById('music-toggle-btn');
+      const musicLabel = document.getElementById('music-label');
+      const addCalendarBtn = document.getElementById('add-calendar-btn');
+      const copyInviteBtn = document.getElementById('copy-invite-btn');
+      const rsvpForm = document.getElementById('rsvp-form');
+      const attendanceSelect = document.getElementById('attendance-status');
+      const guestCountWrap = document.getElementById('guest-count-wrap');
+      const wishesList = document.getElementById('wishes-list');
+      const rsvpSummaryBadge = document.getElementById('rsvp-summary-badge');
+      const toastEl = document.getElementById('toast');
+
+      const travelContent = {
+        road: 'Easily accessible via <strong class="font-medium text-[#332924]">NH-66</strong> toward Parassinikadavu, Kannur. Regular buses, taxis, and private vehicles connect Kannur city directly to Vismaya Amusement Park Auditorium.',
+        train: 'The nearest major railhead is <strong class="font-medium text-[#332924]">Kannur Railway Station</strong> (approx. 20 km away). Taxis, auto-rickshaws, and buses are readily available from the station.',
+        air: 'The nearest airport is <strong class="font-medium text-[#332924]">Kannur International Airport</strong> (approx. 35–40 km away), with cab and taxi services directly to Parassinikadavu.'
+      };
+
+      let isOpening = false;
+      let toastTimer = null;
+      let countdownInterval = null;
+
+      // Warm Acoustic Guitar & Harp Wedding Melody (Web Audio API)
+      let audioCtx = null;
+      let masterGain = null;
+      let isMusicPlaying = false;
+      let musicInterval = null;
+      let userMutedMusic = false;
+
+      // Romantic fingerpicked progression (C -> G -> Am -> F)
+      const melodyPattern = [
+        { note: 261.63, bass: 130.81 },
+        { note: 329.63, bass: null },
+        { note: 392.00, bass: null },
+        { note: 523.25, bass: null },
+        { note: 493.88, bass: 196.00 },
+        { note: 392.00, bass: null },
+        { note: 293.66, bass: null },
+        { note: 392.00, bass: null },
+        { note: 329.63, bass: 110.00 },
+        { note: 440.00, bass: null },
+        { note: 523.25, bass: null },
+        { note: 440.00, bass: null },
+        { note: 349.23, bass: 174.61 },
+        { note: 440.00, bass: null },
+        { note: 523.25, bass: null },
+        { note: 392.00, bass: null }
+      ];
+      let noteIdx = 0;
+
+      function ensureAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playGuitarNote(freq, volume, duration) {
+        const ctx = ensureAudioContext();
+        if (!ctx || !masterGain) return;
+        const now = ctx.currentTime;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(freq * 4.5, 2600), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 420), now + duration);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const overtoneGain = ctx.createGain();
+        overtoneGain.gain.setValueAtTime(0.28, now);
+
+        osc1.connect(filter);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.08);
+        osc2.stop(now + duration + 0.08);
+      }
+
+      function playOpenChime() {
+        [392.0, 493.88, 587.33, 783.99].forEach(function (freq, i) {
+          setTimeout(function () {
+            playGuitarNote(freq, 0.16, 1.8);
+          }, i * 110);
+        });
+      }
+
+      function playMelodyStep() {
+        if (!isMusicPlaying) return;
+        const step = melodyPattern[noteIdx % melodyPattern.length];
+        playGuitarNote(step.note, 0.18, 2.1);
+        if (step.bass) {
+          playGuitarNote(step.bass, 0.14, 2.6);
+        }
+        noteIdx += 1;
+      }
+
+      function startMusic() {
+        const ctx = ensureAudioContext();
+        if (!ctx) {
+          showToast('Audio is not supported in this browser.');
+          return;
+        }
+        if (masterGain) {
+          masterGain.gain.cancelScheduledValues(ctx.currentTime);
+          masterGain.gain.setValueAtTime(0.85, ctx.currentTime);
+        }
+        if (musicInterval) clearInterval(musicInterval);
+        isMusicPlaying = true;
+        userMutedMusic = false;
+        musicToggleBtn.setAttribute('aria-pressed', 'true');
+        musicLabel.textContent = 'Music On';
+        musicToggleBtn.classList.add('bg-[#5E2335]', 'text-[#FFFDF8]', 'border-[#5E2335]');
+        musicToggleBtn.classList.remove('text-[#5C4F46]');
+        playMelodyStep();
+        musicInterval = setInterval(playMelodyStep, 560);
+      }
+
+      function stopMusic() {
+        isMusicPlaying = false;
+        userMutedMusic = true;
+        if (musicInterval) {
+          clearInterval(musicInterval);
+          musicInterval = null;
+        }
+        if (audioCtx && masterGain) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+        }
+        musicToggleBtn.setAttribute('aria-pressed', 'false');
+        musicLabel.textContent = 'Music Off';
+        musicToggleBtn.classList.remove('bg-[#5E2335]', 'text-[#FFFDF8]', 'border-[#5E2335]');
+        musicToggleBtn.classList.add('text-[#5C4F46]');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('translate-y-16', 'opacity-0');
+        toastEl.classList.add('translate-y-0', 'opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.add('translate-y-16', 'opacity-0');
+          toastEl.classList.remove('translate-y-0', 'opacity-100');
+        }, 2800);
+      }
+
+      // Open Envelope Sequence
+      function openEnvelope() {
+        if (isOpening) return;
+        isOpening = true;
+        envelopeScene.classList.add('opening');
+        ensureAudioContext();
+        playOpenChime();
+        if (!isMusicPlaying && !userMutedMusic) {
+          setTimeout(function () {
+            if (!userMutedMusic) startMusic();
+          }, 520);
+        }
+
+        setTimeout(function () {
+          envelopeStage.classList.add('is-hidden');
+          topNav.classList.remove('opacity-0', 'pointer-events-none');
+          topNav.classList.add('opacity-100');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 1250);
+      }
+
+      function replayEnvelope() {
+        isOpening = false;
+        envelopeScene.classList.remove('opening');
+        envelopeStage.classList.remove('is-hidden');
+        topNav.classList.add('opacity-0', 'pointer-events-none');
+        topNav.classList.remove('opacity-100');
+      }
+
+      waxSealBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openEnvelope();
+      });
+      envelopeScene.addEventListener('click', openEnvelope);
+      envelopeScene.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+      openInviteBtn.addEventListener('click', openEnvelope);
+      replayEnvelopeBtn.addEventListener('click', replayEnvelope);
+
+      musicToggleBtn.addEventListener('click', function () {
+        if (isMusicPlaying) {
+          stopMusic();
+        } else {
+          startMusic();
+        }
+      });
+
+      // Countdown Timer
+      function updateCountdown() {
+        const target = new Date(EVENT_TARGET_ISO).getTime();
+        const now = Date.now();
+        const diff = target - now;
+
+        const daysEl = document.getElementById('cd-days');
+        const hoursEl = document.getElementById('cd-hours');
+        const minsEl = document.getElementById('cd-mins');
+        const secsEl = document.getElementById('cd-secs');
+        const headingEl = document.getElementById('countdown-heading');
+
+        if (diff <= 0) {
+          daysEl.textContent = '00';
+          hoursEl.textContent = '00';
+          minsEl.textContent = '00';
+          secsEl.textContent = '00';
+          headingEl.textContent = 'Celebrating Adarsh & Putul!';
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        daysEl.textContent = String(days).padStart(2, '0');
+        hoursEl.textContent = String(hours).padStart(2, '0');
+        minsEl.textContent = String(mins).padStart(2, '0');
+        secsEl.textContent = String(secs).padStart(2, '0');
+      }
+
+      updateCountdown();
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(updateCountdown, 1000);
+
+      // Travel Tabs
+      const travelTabBtns = document.querySelectorAll('.travel-tab-btn');
+      const travelPanel = document.getElementById('travel-panel');
+
+      travelTabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const tab = btn.getAttribute('data-travel-tab');
+          travelTabBtns.forEach(function (b) {
+            const isActive = b === btn;
+            b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            if (isActive) {
+              b.classList.add('bg-[#5E2335]', 'text-[#FFFDF8]');
+              b.classList.remove('text-[#66584E]');
+            } else {
+              b.classList.remove('bg-[#5E2335]', 'text-[#FFFDF8]');
+              b.classList.add('text-[#66584E]');
+            }
+          });
+          if (travelContent[tab]) {
+            travelPanel.innerHTML = travelContent[tab];
+          }
+        });
+      });
+
+      // Add to Calendar (.ics download)
+      addCalendarBtn.addEventListener('click', function () {
+        const icsLines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Adarsh & Putul//Wedding Reception//EN',
+          'BEGIN:VEVENT',
+          'UID:adarsh-putul-reception-20261213@invite',
+          'DTSTAMP:20261128T080000Z',
+          'DTSTART:20261213T093000Z',
+          'DTEND:20261213T153000Z',
+          'SUMMARY:Wedding Reception of Adarsh T Swathiraj & Putul Mondal',
+          'DESCRIPTION:With great joy and happiness\\, we cordially invite you and your family to the Wedding Reception of Adarsh T Swathiraj and Putul Mondal. Your Presence is Our Present.',
+          'LOCATION:Vismaya Amusement Park Auditorium\\, Parassinikadavu\\, Kannur\\, Kerala 670563',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Adarsh_Putul_Wedding_Reception.ics';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Calendar invite downloaded!');
+      });
+
+      // Copy Invitation Text
+      copyInviteBtn.addEventListener('click', function () {
+        const inviteText = [
+          'Wedding Reception of Adarsh T Swathiraj & Putul Mondal',
+          'Date: Sunday, 13th December 2026',
+          'Time: From 3:00 PM onwards',
+          'Venue: Vismaya Amusement Park Auditorium, Parassinikadavu, Kannur, Kerala',
+          'Your Presence is Our Present!'
+        ].join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inviteText).then(function () {
+            showToast('Invitation details copied!');
+          }).catch(function () {
+            fallbackCopy(inviteText);
+          });
+        } else {
+          fallbackCopy(inviteText);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Invitation details copied!');
+        } catch (err) {
+          showToast('Could not copy automatically.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // RSVP State & Storage
+      function loadRsvps() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveRsvps(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          // Ignore storage errors in sandboxed preview
+        }
+      }
+
+      let rsvps = loadRsvps();
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderRsvps() {
+        const totalAttending = rsvps.reduce(function (sum, item) {
+          return item.status === 'attending' ? sum + Number(item.guests || 1) : sum;
+        }, 0);
+
+        if (rsvps.length === 0) {
+          rsvpSummaryBadge.textContent = '0 Responses';
+          wishesList.innerHTML = '<p class="text-center font-serif-editorial italic text-base text-[#7D6E63] py-4">Be the first to share your blessings for Adarsh &amp; Putul.</p>';
+          return;
+        }
+
+        rsvpSummaryBadge.textContent = rsvps.length + (rsvps.length === 1 ? ' Response' : ' Responses') +
+          (totalAttending > 0 ? ' · ' + totalAttending + ' Attending' : '');
+
+        wishesList.innerHTML = rsvps.map(function (item) {
+          const badgeText = item.status === 'attending'
+            ? 'Attending (' + escapeHtml(item.guests) + ')'
+            : 'Warm Wishes';
+          const badgeClass = item.status === 'attending'
+            ? 'bg-[#EAF1E8] text-[#455A42] border-[#5E755B]/30'
+            : 'bg-[#F8EAEB] text-[#5E2335] border-[#D98482]/35';
+
+          return '<article class="rounded-2xl bg-[#FAF6EE]/80 border border-[#B8934A]/20 p-4">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">' +
+              '<h5 class="font-serif-editorial text-lg font-semibold text-[#332924]">' + escapeHtml(item.name) + '</h5>' +
+              '<span class="text-[11px] px-2.5 py-0.5 rounded-full border font-medium ' + badgeClass + '">' + badgeText + '</span>' +
+            '</div>' +
+            (item.message
+              ? '<p class="text-sm text-[#5C4F46] leading-relaxed italic">"' + escapeHtml(item.message) + '"</p>'
+              : '<p class="text-xs text-[#8C7B70]">Confirmed response</p>') +
+          '</article>';
+        }).join('');
+      }
+
+      attendanceSelect.addEventListener('change', function () {
+        if (attendanceSelect.value === 'attending') {
+          guestCountWrap.classList.remove('opacity-45', 'pointer-events-none');
+        } else {
+          guestCountWrap.classList.add('opacity-45', 'pointer-events-none');
+        }
+      });
+
+      // WhatsApp Recipient Selection
+      let selectedWaNumber = '919544212289';
+      const waRecipientBtns = document.querySelectorAll('.wa-recipient-btn');
+      const waFallbackBox = document.getElementById('wa-fallback-box');
+      const waLink1 = document.getElementById('wa-link-1');
+      const waLink2 = document.getElementById('wa-link-2');
+
+      waRecipientBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedWaNumber = btn.getAttribute('data-wa-number');
+          waRecipientBtns.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            if (active) {
+              b.classList.add('bg-[#5E2335]', 'text-[#FFFDF8]', 'border-[#5E2335]');
+              b.classList.remove('bg-[#FAF6EE]/70', 'text-[#4A3D35]', 'border-[#B8934A]/35');
+            } else {
+              b.classList.remove('bg-[#5E2335]', 'text-[#FFFDF8]', 'border-[#5E2335]');
+              b.classList.add('bg-[#FAF6EE]/70', 'text-[#4A3D35]', 'border-[#B8934A]/35');
+            }
+          });
+        });
+      });
+
+      function buildWhatsAppMessage(entry) {
+        const statusLine = entry.status === 'attending'
+          ? 'Status: Joyfully Attending (' + entry.guests + (entry.guests === '1' ? ' Guest' : ' Guests') + ')'
+          : 'Status: Sending Warm Wishes';
+        const lines = [
+          'Wedding Reception RSVP — Adarsh & Putul (13th Dec 2026)',
+          'Name: ' + entry.name,
+          statusLine
+        ];
+        if (entry.message) {
+          lines.push('Blessings: ' + entry.message);
+        }
+        return lines.join('\n');
+      }
+
+      rsvpForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('guest-name');
+        const guestsInput = document.getElementById('guest-count');
+        const messageInput = document.getElementById('guest-message');
+
+        const name = nameInput.value.trim();
+        if (!name) {
+          showToast('Please enter your name.');
+          nameInput.focus();
+          return;
+        }
+
+        const entry = {
+          id: Date.now(),
+          name: name,
+          status: attendanceSelect.value,
+          guests: attendanceSelect.value === 'attending' ? guestsInput.value : '0',
+          message: messageInput.value.trim()
+        };
+
+        const encodedMsg = encodeURIComponent(buildWhatsAppMessage(entry));
+        const primaryUrl = 'https://wa.me/' + selectedWaNumber + '?text=' + encodedMsg;
+        waLink1.href = 'https://wa.me/919544212289?text=' + encodedMsg;
+        waLink2.href = 'https://wa.me/919400490289?text=' + encodedMsg;
+        waFallbackBox.classList.remove('hidden');
+
+        rsvps.unshift(entry);
+        saveRsvps(rsvps);
+        renderRsvps();
+        rsvpForm.reset();
+        guestCountWrap.classList.remove('opacity-45', 'pointer-events-none');
+        showToast('Opening WhatsApp with your RSVP...');
+
+        window.open(primaryUrl, '_blank', 'noopener,noreferrer');
+
+        if (typeof window.confetti === 'function') {
+          window.confetti({
+            particleCount: 55,
+            spread: 65,
+            origin: { y: 0.7 },
+            colors: ['#C9A45C', '#D98482', '#5E2335', '#FAF6EE', '#7A9476']
+          });
+        }
+      });
+
+      renderRsvps();
+
+      // Scroll Reveal Observer
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(function (el) {
+          if (!el.classList.contains('is-visible')) io.observe(el);
+        });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+    })();
+  </script>
+</body>
+</html>
