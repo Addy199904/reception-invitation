@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Adarsh &amp; Putul — Wedding Reception Invitation</title>
+  <meta name="description" content="You are warmly invited to the wedding reception of Adarsh &amp; Putul — Sunday, 13th December 2026, 3:00 PM onwards, Vismaya Amusement Park Auditorium, Parassinikadavu." />
+  <meta name="theme-color" content="#FAF6EE" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Adarsh &amp; Putul — Wedding Reception Invitation" />
+  <meta property="og:description" content="Sunday, 13th December 2026 · 3:00 PM onwards · Vismaya Amusement Park Auditorium, Parassinikadavu. Your Presence is Our Present." />
+  <meta property="og:image" content="https://adarshandputul.netlify.app/assets/card.jpg" />
+  <meta property="og:url" content="https://adarshandputul.netlify.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1071,6 +1080,22 @@
       });
       openInviteBtn.addEventListener('click', openEnvelope);
       replayEnvelopeBtn.addEventListener('click', replayEnvelope);
+
+      // Pause the melody when the guest switches tabs/apps, resume on return
+      let resumeOnReturn = false;
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          resumeOnReturn = isMusicPlaying;
+          if (isMusicPlaying) {
+            isMusicPlaying = false;
+            if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+            if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(function () {});
+          }
+        } else if (resumeOnReturn && !userMutedMusic) {
+          resumeOnReturn = false;
+          startMusic();
+        }
+      });
 
       musicToggleBtn.addEventListener('click', function () {
         if (isMusicPlaying) {
